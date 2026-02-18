@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags %}
+
+{% block content %}
+<div class="artifact-page">
+    <article class="artifact-article">
+        <header class="artifact-header">
+            <h1>{{ page.title }}</h1>
+            <p class="accession">Accession Number: <strong>{{ page.accession_number }}</strong></p>
+        </header>
+
+        {% if page.viewer_embed_code %}
+        <div class="artifact-viewer">
+            {{ page.viewer_embed_code|safe }}
+        </div>
+        {% endif %}
+
+        {% if page.physical_description %}
+        <section class="description">
+            <h2>Description</h2>
+            {{ page.physical_description }}
+        </section>
+        {% endif %}
+
+        {% if page.provenance %}
+        <section class="provenance">
+            <h2>Provenance</h2>
+            {{ page.provenance|richtext }}
+        </section>
+        {% endif %}
+
+        <aside class="artifact-taxonomies">
+            {% if page.eras.all %}
+            <div class="taxonomy-group">
+                <h3>Era</h3>
+                <ul>
+                    {% for era in page.eras.all %}
+                    <li>{{ era.name }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            {% if page.themes.all %}
+            <div class="taxonomy-group">
+                <h3>Themes</h3>
+                <ul>
+                    {% for theme in page.themes.all %}
+                    <li>{{ theme.name }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </aside>
+
+        {% if page.related_story %}
+        <section class="direct-connection">
+            <h2>Related Story</h2>
+            <div class="story-link">
+                <a href="{{ page.related_story.url }}">
+                    <h3>{{ page.related_story.title }}</h3>
+                    <p>{{ page.related_story.protagonist_name }}</p>
+                    {% if page.related_story.intro %}
+                    <p class="excerpt">{{ page.related_story.intro|truncatewords:30 }}</p>
+                    {% endif %}
+                </a>
+            </div>
+        </section>
+        {% endif %}
+    </article>
+
+    {# Dynamic Graph-based Recommendations #}
+    <section class="related-artifacts">
+        <h2>Explore More</h2>
+
+        {# Other artifacts from the same Era - computed in get_context() #}
+        {% if related_era_artifacts %}
+        <div class="related-section">
+            <h3>More from {{ page.eras.first.name }}</h3>
+            <ul>
+                {% for artifact in related_era_artifacts %}
+                <li>
+                    <a href="{{ artifact.url }}">{{ artifact.title }}</a>
+                    <span class="accession-badge">{{ artifact.accession_number }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        {# Stories from the same Era #}
+        {% if related_era_stories %}
+        <div class="related-section">
+            <h3>Stories from {{ page.eras.first.name }}</h3>
+            <ul>
+                {% for story in related_era_stories %}
+                <li><a href="{{ story.url }}">{{ story.title }}</a> - {{ story.protagonist_name }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        {# Themed content - computed in get_context() #}
+        {% if related_themed_artifacts %}
+        <div class="related-section">
+            <h3>More about {{ page.themes.first.name }}</h3>
+            <ul>
+                {% for artifact in related_themed_artifacts %}
+                <li><a href="{{ artifact.url }}">{{ artifact.title }}</a></li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+    </section>
+</div>
+
+<style>
+    .artifact-page { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+    .artifact-header { text-align: center; margin-bottom: 2rem; }
+    .artifact-header h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+    .accession { font-size: 1.1rem; color: #666; }
+    .artifact-viewer { margin: 2rem 0; background: #f5f5f5; padding: 2rem; border-radius: 8px; min-height: 400px; display: flex; align-items: center; justify-content: center; }
+    .description, .provenance { margin: 2rem 0; padding: 1.5rem; background: #fafafa; border-radius: 8px; }
+    .description h2, .provenance h2 { font-size: 1.5rem; margin-bottom: 1rem; }
+    .artifact-taxonomies { background: #e8f4f8; padding: 2rem; margin: 2rem 0; border-radius: 8px; }
+    .taxonomy-group { margin-bottom: 1.5rem; }
+    .taxonomy-group h3 { font-size: 1.2rem; margin-bottom: 0.5rem; color: #555; }
+    .taxonomy-group ul { list-style: none; padding: 0; }
+    .taxonomy-group li { display: inline-block; background: #007acc; color: white; padding: 0.3rem 0.8rem; margin: 0.3rem; border-radius: 4px; font-size: 0.9rem; }
+    .direct-connection { background: #fff9e6; padding: 2rem; margin: 2rem 0; border-radius: 8px; border: 2px solid #ffd700; }
+    .direct-connection h2 { margin-bottom: 1rem; }
+    .story-link { text-decoration: none; }
+    .story-link a { color: inherit; text-decoration: none; }
+    .story-link h3 { color: #007acc; margin-bottom: 0.5rem; }
+    .story-link .excerpt { color: #666; margin-top: 0.5rem; }
+    .related-artifacts { margin-top: 3rem; border-top: 2px solid #ddd; padding-top: 2rem; }
+    .related-artifacts h2 { font-size: 2rem; margin-bottom: 2rem; }
+    .related-section { margin-bottom: 2rem; }
+    .related-section h3 { font-size: 1.3rem; color: #555; margin-bottom: 1rem; }
+    .related-section ul { list-style: none; padding: 0; }
+    .related-section li { padding: 0.5rem 0; border-bottom: 1px solid #eee; }
+    .related-section a { color: #007acc; text-decoration: none; }
+    .related-section a:hover { text-decoration: underline; }
+    .accession-badge { background: #f0f0f0; padding: 0.2rem 0.5rem; border-radius: 3px; font-size: 0.85rem; color: #666; margin-left: 0.5rem; }
+</style>
+{% endblock %}

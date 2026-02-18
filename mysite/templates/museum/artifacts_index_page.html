@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags %}
+
+{% block content %}
+<div class="artifacts-index">
+    <header class="index-header">
+        <h1>{{ page.title }}</h1>
+        {% if page.intro %}
+        <div class="intro">
+            {{ page.intro|richtext }}
+        </div>
+        {% endif %}
+    </header>
+
+    <div class="artifacts-list">
+        {% for artifact in artifacts %}
+        <article class="artifact-item">
+            <a href="{{ artifact.url }}">
+                <div class="artifact-info">
+                    <h2>{{ artifact.title }}</h2>
+                    <p class="accession">{{ artifact.accession_number }}</p>
+                    {% if artifact.physical_description %}
+                    <p class="description">{{ artifact.physical_description|truncatewords:30 }}</p>
+                    {% endif %}
+
+                    <div class="artifact-meta">
+                        {% if artifact.eras.first %}
+                        <span class="tag era-tag">{{ artifact.eras.first.name }}</span>
+                        {% endif %}
+                        {% if artifact.themes.first %}
+                        <span class="tag theme-tag">{{ artifact.themes.first.name }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </a>
+        </article>
+        {% empty %}
+        <p class="no-content">No artifacts yet. Check back soon!</p>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .artifacts-index { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+    .index-header { text-align: center; margin-bottom: 3rem; }
+    .index-header h1 { font-size: 3rem; margin-bottom: 1rem; }
+    .intro { max-width: 800px; margin: 0 auto; font-size: 1.2rem; line-height: 1.8; color: #555; }
+    .artifacts-list { display: grid; gap: 1.5rem; }
+    .artifact-item { background: white; border: 1px solid #ddd; border-radius: 8px; transition: transform 0.2s, box-shadow 0.2s; }
+    .artifact-item:hover { transform: translateX(8px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .artifact-item a { text-decoration: none; color: inherit; display: block; padding: 1.5rem; }
+    .artifact-info h2 { font-size: 1.8rem; margin-bottom: 0.5rem; color: #333; }
+    .accession { font-family: monospace; color: #007acc; font-weight: bold; margin: 0.5rem 0; }
+    .description { color: #666; margin-top: 1rem; line-height: 1.6; }
+    .artifact-meta { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #eee; }
+    .tag { display: inline-block; padding: 0.3rem 0.8rem; border-radius: 4px; font-size: 0.85rem; margin-right: 0.5rem; }
+    .era-tag { background: #e3f2fd; color: #1976d2; }
+    .theme-tag { background: #fff3e0; color: #e65100; }
+    .no-content { text-align: center; font-size: 1.2rem; color: #999; padding: 3rem; }
+</style>
+{% endblock %}

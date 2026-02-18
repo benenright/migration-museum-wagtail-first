@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags wagtailimages_tags %}
+
+{% block content %}
+<div class="stories-index">
+    <header class="index-header">
+        <h1>{{ page.title }}</h1>
+        {% if page.intro %}
+        <div class="intro">
+            {{ page.intro|richtext }}
+        </div>
+        {% endif %}
+    </header>
+
+    <div class="stories-grid">
+        {% for story in stories %}
+        <article class="story-card">
+            <a href="{{ story.url }}">
+                {% if story.portrait %}
+                <div class="card-image">
+                    {% image story.portrait fill-400x300 %}
+                </div>
+                {% endif %}
+                <div class="card-content">
+                    <h2>{{ story.title }}</h2>
+                    <p class="protagonist-name">{{ story.protagonist_name }}</p>
+                    {% if story.date_arrival %}
+                    <p class="arrival-date">Arrived: {{ story.date_arrival|date:"Y" }}</p>
+                    {% endif %}
+                    {% if story.intro %}
+                    <p class="excerpt">{{ story.intro|truncatewords:25 }}</p>
+                    {% endif %}
+
+                    <div class="card-meta">
+                        {% if story.eras.first %}
+                        <span class="tag era-tag">{{ story.eras.first.name }}</span>
+                        {% endif %}
+                        {% if story.communities.first %}
+                        <span class="tag community-tag">{{ story.communities.first.name }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </a>
+        </article>
+        {% empty %}
+        <p class="no-content">No stories yet. Check back soon!</p>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .stories-index { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+    .index-header { text-align: center; margin-bottom: 3rem; }
+    .index-header h1 { font-size: 3rem; margin-bottom: 1rem; }
+    .intro { max-width: 800px; margin: 0 auto; font-size: 1.2rem; line-height: 1.8; color: #555; }
+    .stories-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 2rem; }
+    .story-card { background: white; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; transition: transform 0.3s, box-shadow 0.3s; }
+    .story-card:hover { transform: translateY(-8px); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+    .story-card a { text-decoration: none; color: inherit; display: block; }
+    .card-image { height: 250px; overflow: hidden; background: #f5f5f5; }
+    .card-image img { width: 100%; height: 100%; object-fit: cover; }
+    .card-content { padding: 1.5rem; }
+    .card-content h2 { font-size: 1.5rem; margin-bottom: 0.5rem; color: #333; }
+    .protagonist-name { font-size: 1.1rem; font-weight: bold; color: #007acc; margin: 0.5rem 0; }
+    .arrival-date { font-size: 0.9rem; color: #999; margin: 0.3rem 0; }
+    .excerpt { color: #666; margin-top: 1rem; line-height: 1.6; }
+    .card-meta { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #eee; }
+    .tag { display: inline-block; padding: 0.3rem 0.8rem; border-radius: 4px; font-size: 0.85rem; margin-right: 0.5rem; }
+    .era-tag { background: #e3f2fd; color: #1976d2; }
+    .community-tag { background: #f3e5f5; color: #7b1fa2; }
+    .no-content { text-align: center; font-size: 1.2rem; color: #999; padding: 3rem; }
+</style>
+{% endblock %}

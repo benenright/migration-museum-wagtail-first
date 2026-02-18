@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags %}
+
+{% block content %}
+<div class="exhibitions-index">
+    <header class="index-header">
+        <h1>{{ page.title }}</h1>
+        {% if page.intro %}
+        <div class="intro">
+            {{ page.intro|richtext }}
+        </div>
+        {% endif %}
+    </header>
+
+    <div class="exhibitions-grid">
+        {% for exhibition in exhibitions %}
+        <article class="exhibition-card">
+            <a href="{{ exhibition.url }}">
+                <div class="exhibition-content">
+                    <h2>{{ exhibition.title }}</h2>
+                    <div class="exhibition-dates">
+                        <p><strong>{{ exhibition.start_date|date:"F j, Y" }}</strong></p>
+                        {% if exhibition.end_date %}
+                        <p>through</p>
+                        <p><strong>{{ exhibition.end_date|date:"F j, Y" }}</strong></p>
+                        {% else %}
+                        <p class="ongoing">Ongoing</p>
+                        {% endif %}
+                    </div>
+                    <p class="location">{{ exhibition.gallery_location }}</p>
+
+                    {% if exhibition.related_themes.all %}
+                    <div class="themes">
+                        {% for theme in exhibition.related_themes.all|slice:":3" %}
+                        <span class="theme-badge">{{ theme.name }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </a>
+        </article>
+        {% empty %}
+        <p class="no-content">No exhibitions yet. Check back soon!</p>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .exhibitions-index { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+    .index-header { text-align: center; margin-bottom: 3rem; }
+    .index-header h1 { font-size: 3rem; margin-bottom: 1rem; }
+    .intro { max-width: 800px; margin: 0 auto; font-size: 1.2rem; line-height: 1.8; color: #555; }
+    .exhibitions-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 2rem; }
+    .exhibition-card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 12px; overflow: hidden; transition: transform 0.3s, box-shadow 0.3s; }
+    .exhibition-card:hover { transform: translateY(-8px); box-shadow: 0 12px 24px rgba(102, 126, 234, 0.4); }
+    .exhibition-card a { text-decoration: none; color: inherit; display: block; }
+    .exhibition-content { padding: 2rem; }
+    .exhibition-content h2 { font-size: 1.8rem; margin-bottom: 1rem; }
+    .exhibition-dates { margin: 1rem 0; padding: 1rem 0; border-top: 1px solid rgba(255,255,255,0.3); border-bottom: 1px solid rgba(255,255,255,0.3); }
+    .exhibition-dates p { margin: 0.3rem 0; }
+    .exhibition-dates .ongoing { color: #ffd700; font-weight: bold; }
+    .location { font-size: 1.1rem; margin: 1rem 0; opacity: 0.9; }
+    .themes { margin-top: 1rem; }
+    .theme-badge { display: inline-block; background: rgba(255,255,255,0.2); padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.85rem; margin-right: 0.5rem; margin-bottom: 0.5rem; }
+    .no-content { text-align: center; font-size: 1.2rem; color: #999; padding: 3rem; }
+</style>
+{% endblock %}

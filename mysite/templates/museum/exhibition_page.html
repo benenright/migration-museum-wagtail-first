@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags wagtailimages_tags %}
+
+{% block content %}
+<div class="exhibition-page">
+    <article class="exhibition-article">
+        <header class="exhibition-header">
+            <h1>{{ page.title }}</h1>
+            <div class="exhibition-meta">
+                <p class="dates">
+                    <strong>{{ page.start_date|date:"F j, Y" }}</strong>
+                    {% if page.end_date %}
+                    - <strong>{{ page.end_date|date:"F j, Y" }}</strong>
+                    {% else %}
+                    - <strong>Ongoing</strong>
+                    {% endif %}
+                </p>
+                <p class="location">Location: <strong>{{ page.gallery_location }}</strong></p>
+            </div>
+        </header>
+
+        <div class="exhibition-body">
+            {% for block in page.body %}
+                {% if block.block_type == 'heading' %}
+                    <h2>{{ block.value }}</h2>
+                {% elif block.block_type == 'paragraph' %}
+                    <div class="paragraph">{{ block.value|richtext }}</div>
+                {% elif block.block_type == 'image' %}
+                    <figure>
+                        {% image block.value width-800 %}
+                    </figure>
+                {% elif block.block_type == 'quote' %}
+                    <blockquote>{{ block.value }}</blockquote>
+                {% elif block.block_type == 'audio_clip' %}
+                    <div class="audio-clip">
+                        <h4>{{ block.value.title }}</h4>
+                        <audio controls src="{{ block.value.audio_url }}"></audio>
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        {% if page.related_themes.all %}
+        <aside class="exhibition-themes">
+            <h2>Themes</h2>
+            <ul>
+                {% for theme in page.related_themes.all %}
+                <li>{{ theme.name }}</li>
+                {% endfor %}
+            </ul>
+        </aside>
+        {% endif %}
+    </article>
+
+    {# Dynamic Content - Stories that match the exhibition's themes #}
+    {% if related_stories %}
+    <section class="featured-stories">
+        <h2>Featured Stories in This Exhibition</h2>
+        <div class="story-grid">
+            {% for story in related_stories %}
+            <div class="story-card">
+                <a href="{{ story.url }}">
+                    {% if story.portrait %}
+                    <div class="story-image">
+                        {% image story.portrait fill-300x200 %}
+                    </div>
+                    {% endif %}
+                    <div class="story-content">
+                        <h3>{{ story.title }}</h3>
+                        <p class="protagonist">{{ story.protagonist_name }}</p>
+                        {% if story.intro %}
+                        <p class="excerpt">{{ story.intro|truncatewords:20 }}</p>
+                        {% endif %}
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {# Additional themed content #}
+    <section class="themed-content">
+        <h2>Explore Related Content</h2>
+
+        {% if page.related_themes.first %}
+        {# Artifacts matching themes #}
+        {% with themed_artifacts=page.related_themes.first.artifactpage_set.live|slice:":4" %}
+        {% if themed_artifacts %}
+        <div class="content-section">
+            <h3>Artifacts About {{ page.related_themes.first.name }}</h3>
+            <ul>
+                {% for artifact in themed_artifacts %}
+                <li>
+                    <a href="{{ artifact.url }}">{{ artifact.title }}</a>
+                    <span class="badge">{{ artifact.accession_number }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        {# All stories matching themes (beyond the featured 3) #}
+        {% with all_themed_stories=page.related_themes.first.migrationstorypage_set.live|slice:":6" %}
+        {% if all_themed_stories %}
+        <div class="content-section">
+            <h3>More Stories About {{ page.related_themes.first.name }}</h3>
+            <ul>
+                {% for story in all_themed_stories %}
+                <li><a href="{{ story.url }}">{{ story.title }}</a> - {{ story.protagonist_name }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+        {% endwith %}
+        {% endif %}
+    </section>
+</div>
+
+<style>
+    .exhibition-page { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+    .exhibition-header { text-align: center; margin-bottom: 3rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 3rem; border-radius: 12px; }
+    .exhibition-header h1 { font-size: 3rem; margin-bottom: 1rem; }
+    .exhibition-meta { margin-top: 1.5rem; }
+    .exhibition-meta p { font-size: 1.2rem; margin: 0.5rem 0; }
+    .exhibition-body { margin: 3rem 0; line-height: 1.8; }
+    .exhibition-body h2 { font-size: 2rem; margin: 2rem 0 1rem; }
+    .exhibition-body .paragraph { margin: 1.5rem 0; }
+    .exhibition-body figure { margin: 2rem 0; }
+    .exhibition-body blockquote { font-style: italic; border-left: 4px solid #667eea; padding-left: 1.5rem; margin: 2rem 0; color: #555; }
+    .exhibition-themes { background: #f0f0f0; padding: 2rem; margin: 2rem 0; border-radius: 8px; }
+    .exhibition-themes h2 { font-size: 1.5rem; margin-bottom: 1rem; }
+    .exhibition-themes ul { list-style: none; padding: 0; }
+    .exhibition-themes li { display: inline-block; background: #667eea; color: white; padding: 0.5rem 1rem; margin: 0.3rem; border-radius: 20px; font-size: 1rem; }
+    .featured-stories { margin: 4rem 0; }
+    .featured-stories h2 { font-size: 2rem; margin-bottom: 2rem; text-align: center; }
+    .story-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+    .story-card { background: white; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; }
+    .story-card:hover { transform: translateY(-4px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+    .story-card a { text-decoration: none; color: inherit; display: block; }
+    .story-image { height: 200px; overflow: hidden; }
+    .story-image img { width: 100%; height: 100%; object-fit: cover; }
+    .story-content { padding: 1.5rem; }
+    .story-content h3 { font-size: 1.3rem; margin-bottom: 0.5rem; color: #333; }
+    .story-content .protagonist { color: #667eea; font-weight: bold; margin: 0.5rem 0; }
+    .story-content .excerpt { color: #666; font-size: 0.95rem; margin-top: 0.5rem; }
+    .themed-content { margin-top: 4rem; border-top: 2px solid #ddd; padding-top: 2rem; }
+    .themed-content h2 { font-size: 2rem; margin-bottom: 2rem; }
+    .content-section { margin-bottom: 2rem; }
+    .content-section h3 { font-size: 1.3rem; color: #555; margin-bottom: 1rem; }
+    .content-section ul { list-style: none; padding: 0; }
+    .content-section li { padding: 0.5rem 0; border-bottom: 1px solid #eee; }
+    .content-section a { color: #667eea; text-decoration: none; }
+    .content-section a:hover { text-decoration: underline; }
+    .badge { background: #f0f0f0; padding: 0.2rem 0.5rem; border-radius: 3px; font-size: 0.85rem; color: #666; margin-left: 0.5rem; }
+</style>
+{% endblock %}
